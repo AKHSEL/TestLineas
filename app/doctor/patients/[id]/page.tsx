@@ -63,12 +63,15 @@ type PatientDetail = {
   apellido: string;
   document_type: DocumentType | null;
   document_number: string | null;
+  email: string | null;
+  patient_user_id: string | null;
   created_at: string;
   updated_at: string;
   evaluations: Evaluation[];
 };
 
 type GeneratedLink = { url: string; expiresAt: string };
+type PortalLink = { url: string; expiresAt: string };
 type ApiError = { error?: string; code?: string; patient_id?: string };
 
 function formatDuration(seconds: number) {
@@ -124,6 +127,11 @@ export default function PatientDetailPage() {
   const [duplicatePatientId, setDuplicatePatientId] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [portalLink, setPortalLink] = useState<PortalLink | null>(null);
+  const [portalCopyState, setPortalCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const [portalEmail, setPortalEmail] = useState("");
+  const [generatingPortal, setGeneratingPortal] = useState(false);
+  const [revokingPortal, setRevokingPortal] = useState(false);
 
   const loadPatient = useCallback(async () => {
     setLoading(true);
@@ -144,6 +152,7 @@ export default function PatientDetailPage() {
       setEditApellido(data.apellido);
       setEditDocumentType(data.document_type ?? "dni");
       setEditDocumentNumber(data.document_number ?? "");
+      setPortalEmail(data.email ?? "");
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "No se pudo cargar la ficha.");
     } finally {
@@ -218,6 +227,53 @@ export default function PatientDetailPage() {
     }
   }
 
+  async function generatePortalLink() {
+    setGeneratingPortal(true);
+    setPortalLink(null);
+    setPortalCopyState("idle");
+    setError(null);
+    try {
+      const response = await fetch(`/api/doctor/patients/${id}/portal`, { method: "POST" });
+      const data = await response.json().catch(() => null) as { token?: string; expires_at?: string; error?: string } | null;
+      if (!response.ok || !data?.token || !data.expires_at) throw new Error(data?.error ?? "No se pudo generar el enlace.");
+      const emailParam = portalEmail.trim() ? `&email=${encodeURIComponent(portalEmail.trim())}` : "";
+      setPortalLink({ url: `${window.location.origin}/patient/activate?token=${data.token}${emailParam}`, expiresAt: data.expires_at });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo generar el enlace de activación.");
+    } finally {
+      setGeneratingPortal(false);
+    }
+  }
+
+  async function copyPortalLink() {
+    if (!portalLink) return;
+    try {
+      await navigator.clipboard.writeText(portalLink.url);
+      setPortalCopyState("copied");
+    } catch {
+      setPortalCopyState("error");
+    }
+  }
+
+  async function revokePortal() {
+    if (!confirm("¿Revocar el acceso al portal de este paciente? Podrás volver a generarlo cuando quieras.")) return;
+    setRevokingPortal(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/doctor/patients/${id}/portal`, { method: "DELETE" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(data?.error ?? "No se pudo revocar el acceso.");
+      }
+      setPatient((current) => current ? { ...current, patient_user_id: null } : current);
+      setPortalLink(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo revocar el acceso.");
+    } finally {
+      setRevokingPortal(false);
+    }
+  }
+
   if (loading) return <main className="mx-auto min-h-screen max-w-6xl space-y-4 p-6"><div className="h-10 w-64 animate-pulse rounded bg-surface-container-low" /><div className="h-40 animate-pulse rounded-lg bg-surface-container-low" /></main>;
   if (!patient) return <main className="flex min-h-screen items-center justify-center p-6"><div className="w-full max-w-md space-y-4"><StatusAlert>{error || "No se encontró la ficha."}</StatusAlert><button onClick={loadPatient} className="button-primary w-full">Reintentar</button></div></main>;
 
@@ -244,6 +300,59 @@ export default function PatientDetailPage() {
               <label><span className="clinical-label">Número (opcional)</span><input inputMode={editDocumentType === "dni" ? "numeric" : "text"} maxLength={18} value={editDocumentNumber} onChange={(event) => setEditDocumentNumber(event.target.value)} placeholder={editDocumentType === "dni" ? "8 dígitos" : "6 a 15 caracteres"} className="clinical-input" /></label>
               <button disabled={saving} className="button-primary">{saving ? "Guardando…" : "Guardar"}</button>
             </form>
+          </section>
+        )}
+
+        {!readOnly && (
+          <section className="clinical-card overflow-hidden" aria-labelledby="portal-title">
+            <div className="border-b border-outline-variant/25 px-5 py-5 sm:px-6">
+              <p className="eyebrow">Portal del paciente</p>
+              <h2 id="portal-title" className="mt-1 text-xl font-bold">Acceso personal</h2>
+              <p className="mt-1 text-sm text-on-surface-variant">Genera un enlace para que el paciente active su cuenta y vea su historial.</p>
+            </div>
+            <div className="p-5 sm:p-6">
+              {patient.patient_user_id ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-success-container px-3 py-1 text-xs font-bold text-success">Acceso activo</span>
+                    {patient.email && <span className="text-sm text-on-surface-variant">{patient.email}</span>}
+                  </div>
+                  <button onClick={revokePortal} disabled={revokingPortal} className="button-quiet text-sm text-error">{revokingPortal ? "Revocando…" : "Revocar acceso"}</button>
+                </div>
+              ) : portalLink ? (
+                <div className="space-y-3" aria-live="polite">
+                  <p className="text-sm font-semibold">Enlace listo — compártelo con {patient.nombre}</p>
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                    <div className="min-w-0 flex-1 rounded-lg bg-surface-container-low px-4 py-3">
+                      <p className="truncate text-sm" title={portalLink.url}>{portalLink.url}</p>
+                      <p className="mt-1 text-xs text-on-surface-variant">Vence el {new Date(portalLink.expiresAt).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button onClick={copyPortalLink} className="button-secondary">{portalCopyState === "copied" ? "Copiado ✓" : "Copiar"}</button>
+                      {portalEmail.trim() && (
+                        <a href={`mailto:${portalEmail.trim()}?subject=Tu acceso al portal&body=Hola ${patient.nombre},%0A%0AHaz clic en este enlace para activar tu cuenta:%0A${encodeURIComponent(portalLink.url)}%0A%0AEl enlace vence pronto, úsalo a la brevedad.`} className="button-secondary">Enviar email</a>
+                      )}
+                    </div>
+                  </div>
+                  {portalCopyState === "error" && <p className="text-xs font-semibold text-error">No se pudo copiar automáticamente.</p>}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-end gap-4">
+                  <div className="flex-1 min-w-48">
+                    <label htmlFor="portal-email" className="clinical-label">Email del paciente (opcional)</label>
+                    <input
+                      id="portal-email"
+                      type="email"
+                      value={portalEmail}
+                      onChange={(e) => setPortalEmail(e.target.value)}
+                      placeholder="Para pre-rellenar en el enlace"
+                      className="clinical-input"
+                    />
+                  </div>
+                  <button onClick={generatePortalLink} disabled={generatingPortal} className="button-primary">{generatingPortal ? "Generando…" : "Generar enlace de acceso"}</button>
+                </div>
+              )}
+            </div>
           </section>
         )}
 

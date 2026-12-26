@@ -7,7 +7,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/doct
   const { id } = await params;
 
   const [patientResult, evaluationsResult] = await Promise.all([
-    auth.supabase.from("patients").select("id, nombre, apellido, document_type, document_number, created_at, updated_at").eq("id", id).single(),
+    auth.supabase.from("patients").select("id, nombre, apellido, document_type, document_number, email, patient_user_id, created_at, updated_at").eq("id", id).single(),
     auth.supabase.from("evaluations").select("*").eq("patient_id", id).order("created_at", { ascending: false }),
   ]);
 
