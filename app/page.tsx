@@ -2,8 +2,99 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { BrandMark, ClinicalHeader, PageFooter, StatusAlert, StepIndicator } from "@/app/components/clinical-ui";
 import { DOCUMENT_TYPE_LABELS, parsePatientDocument, type DocumentType } from "@/lib/patients";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+
+function NoTokenGate({ tokenWasProvided }: { tokenWasProvided: boolean }) {
+  const router = useRouter();
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    void (async () => {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) { setChecking(false); return; }
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        // Let middleware handle owner → /owner redirect, default to doctor
+        router.replace("/doctor/dashboard");
+        return;
+      }
+      setChecking(false);
+    })();
+  }, [router]);
+
+  if (checking) {
+    return <main className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-pulse rounded-full bg-primary-container" /></main>;
+  }
+
+  return (
+    <main className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,0.85fr)_minmax(440px,1.15fr)]">
+      <section className="hidden flex-col justify-between bg-on-surface px-12 py-10 text-white lg:flex">
+        <BrandMark inverse />
+        <div className="max-w-md">
+          <p className="text-sm font-medium text-white/65">Plataforma de evaluación psicológica</p>
+          <h1 className="mt-5 text-4xl font-semibold leading-tight">Test de las Líneas</h1>
+          <p className="mt-5 max-w-sm text-base leading-7 text-white/75">Herramienta de evaluación proyectiva para el seguimiento clínico de pacientes.</p>
+        </div>
+        <p className="border-t border-white/20 pt-5 text-xs text-white/65">Acceso mediante enlace de evaluación o credenciales profesionales</p>
+      </section>
+
+      <section className="flex items-center justify-center bg-surface px-5 py-10 sm:px-8">
+        <div className="w-full max-w-md">
+          <div className="mb-10 lg:hidden"><BrandMark /></div>
+
+          {tokenWasProvided ? (
+            <div className="clinical-card p-8">
+              <p className="eyebrow mb-2">Enlace no válido</p>
+              <h2 className="text-2xl font-extrabold tracking-tight">Este enlace ha expirado</h2>
+              <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">El enlace de evaluación no es válido o ya fue utilizado. Solicita uno nuevo al profesional responsable.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="mb-8">
+                <p className="eyebrow mb-1">Bienvenido</p>
+                <h2 className="text-2xl font-extrabold tracking-tight">¿Cómo deseas ingresar?</h2>
+                <p className="mt-2 text-sm text-on-surface-variant">Selecciona tu tipo de acceso para continuar.</p>
+              </div>
+
+              <Link href="/doctor" className="clinical-card flex items-center gap-4 p-5 transition-colors hover:border-primary/30 hover:bg-primary-container/20">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                    <path d="M10 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3.465 14.493a1.23 1.23 0 0 0 .41 1.412A9.957 9.957 0 0 0 10 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 0 0-13.074.003Z" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold">Acceso profesional</p>
+                  <p className="text-sm text-on-surface-variant">Panel del psicólogo — pacientes, evaluaciones e informes</p>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="ml-auto h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true">
+                  <path fillRule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+                </svg>
+              </Link>
+
+              <Link href="/patient" className="clinical-card flex items-center gap-4 p-5 transition-colors hover:border-primary/30 hover:bg-primary-container/20">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                    <path fillRule="evenodd" d="M4.5 2A1.5 1.5 0 0 0 3 3.5v13A1.5 1.5 0 0 0 4.5 18h11a1.5 1.5 0 0 0 1.5-1.5V7.621a1.5 1.5 0 0 0-.44-1.06l-4.12-4.122A1.5 1.5 0 0 0 11.378 2H4.5Zm2.25 8.5a.75.75 0 0 0 0 1.5h6.5a.75.75 0 0 0 0-1.5h-6.5Zm0 3a.75.75 0 0 0 0 1.5h6.5a.75.75 0 0 0 0-1.5h-6.5Z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold">Portal del paciente</p>
+                  <p className="text-sm text-on-surface-variant">Consulta tus evaluaciones y resultados</p>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="ml-auto h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true">
+                  <path fillRule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+                </svg>
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
 
 type FieldErrors = Partial<Record<"nombre" | "apellido" | "documento" | "edad", string>>;
 
@@ -158,16 +249,7 @@ function HomeContent() {
   }
 
   if (!token || sessionStatus === "invalid") {
-    return (
-      <main className="flex min-h-screen items-center justify-center p-6 text-center">
-        <section className="clinical-card w-full max-w-md p-8">
-          <div className="mb-6 flex justify-center"><BrandMark /></div>
-          <p className="eyebrow">Acceso no disponible</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Este enlace no es válido</h1>
-          <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">Solicita un nuevo enlace al profesional responsable de tu evaluación.</p>
-        </section>
-      </main>
-    );
+    return <NoTokenGate tokenWasProvided={!!token} />;
   }
 
   return (

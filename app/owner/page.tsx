@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
+import { BrandMark, ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type License = {
@@ -162,6 +162,63 @@ export default function OwnerPage() {
   const countExpiring = statuses.filter(s => s === "expiring").length;
   const countIssues = statuses.filter(s => s === "expired" || s === "suspended" || s === "none").length;
 
+  if (!session && !loading) {
+    return (
+      <main className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,0.85fr)_minmax(440px,1.15fr)]">
+        <section className="hidden flex-col justify-between bg-on-surface px-12 py-10 text-white lg:flex">
+          <BrandMark inverse />
+          <div className="max-w-md">
+            <p className="text-sm font-medium text-white/65">Administración del sistema</p>
+            <h1 className="mt-5 text-4xl font-semibold leading-tight">Panel de licencias</h1>
+            <p className="mt-5 max-w-sm text-base leading-7 text-white/75">Gestiona las cuentas de profesionales, activa licencias y controla el acceso a la plataforma.</p>
+          </div>
+          <p className="border-t border-white/20 pt-5 text-xs text-white/65">Acceso restringido al administrador</p>
+        </section>
+
+        <section className="flex items-center justify-center bg-surface px-5 py-10 sm:px-8">
+          <div className="w-full max-w-md">
+            <div className="mb-8 lg:hidden"><BrandMark /></div>
+            <form onSubmit={login} className="clinical-card space-y-6 p-6 sm:p-8" aria-describedby={error ? "owner-error" : undefined}>
+              <div>
+                <p className="eyebrow">Acceso restringido</p>
+                <h2 className="mt-2 text-3xl font-semibold">Administrador</h2>
+                <p className="mt-2 text-sm text-on-surface-variant">Ingresa con tus credenciales de administrador.</p>
+              </div>
+              {error && <StatusAlert id="owner-error">{error}</StatusAlert>}
+              <div>
+                <label className="clinical-label" htmlFor="owner-email">Correo electrónico</label>
+                <input
+                  id="owner-email"
+                  className="clinical-input"
+                  type="email"
+                  autoComplete="username"
+                  required
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="clinical-label" htmlFor="owner-password">Contraseña</label>
+                <input
+                  id="owner-password"
+                  className="clinical-input"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                />
+              </div>
+              <button className="button-primary w-full" disabled={loading}>
+                {loading ? "Verificando…" : "Ingresar al panel"}
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-surface">
       <ClinicalHeader
@@ -179,47 +236,9 @@ export default function OwnerPage() {
       />
 
       <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
-        {!session && !loading ? (
-          <div className="flex min-h-[70vh] items-center justify-center">
-            <div className="w-full max-w-sm">
-              <p className="eyebrow mb-2">Administración</p>
-              <h1 className="mb-1 text-2xl font-extrabold tracking-tight">Panel de licencias</h1>
-              <p className="mb-8 text-sm text-on-surface-variant">Test de las Líneas · Acceso restringido</p>
-              {error && <div className="mb-6"><StatusAlert>{error}</StatusAlert></div>}
-              <form onSubmit={login} className="clinical-card space-y-5 p-6">
-                <div>
-                  <label className="clinical-label" htmlFor="owner-email">Correo electrónico</label>
-                  <input
-                    id="owner-email"
-                    className="clinical-input"
-                    type="email"
-                    autoComplete="username"
-                    required
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="clinical-label" htmlFor="owner-password">Contraseña</label>
-                  <input
-                    id="owner-password"
-                    className="clinical-input"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                  />
-                </div>
-                <button className="button-primary w-full" disabled={loading}>
-                  {loading ? "Verificando…" : "Ingresar"}
-                </button>
-              </form>
-            </div>
-          </div>
-        ) : loading ? (
+        {loading ? (
           <p className="mt-8 text-sm text-on-surface-variant">Cargando…</p>
-        ) : (
+        ) : session ? (
           <>
             <div className="mb-8 flex items-start justify-between gap-4">
               <div>
@@ -360,7 +379,7 @@ export default function OwnerPage() {
               )}
             </section>
           </>
-        )}
+        ) : null}
       </main>
     </div>
   );
