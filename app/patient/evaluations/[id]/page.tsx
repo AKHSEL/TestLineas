@@ -98,6 +98,7 @@ export default function PatientEvaluationPage() {
   const negativeTrio = result?.negativeTrio;
   const dimensions = copingStyle?.dimensions;
   const pairs = result?.threePairs;
+  const positions = [...(result?.individualPositions ?? [])].sort((a, b) => a.rank - b.rank);
 
   return (
     <div className="min-h-screen bg-surface">
@@ -172,14 +173,14 @@ export default function PatientEvaluationPage() {
           </section>
         )}
 
-        {result?.individualPositions && result.individualPositions.length > 0 && (
+        {positions.length > 0 && (
           <section className="clinical-card overflow-hidden" aria-labelledby="positions-title">
             <div className="border-b border-outline-variant/25 px-5 py-5 sm:px-6">
               <p className="eyebrow">Interpretación individual</p>
               <h2 id="positions-title" className="mt-1 text-xl font-bold">Posición de cada línea</h2>
             </div>
             <div className="divide-y divide-outline-variant/25">
-              {result.individualPositions.map((pos) => (
+              {positions.map((pos) => (
                 <div key={pos.code} className="grid gap-2 px-5 py-4 sm:grid-cols-[80px_1fr] sm:gap-4 sm:px-6">
                   <div>
                     <p className="font-extrabold">{pos.code}</p>

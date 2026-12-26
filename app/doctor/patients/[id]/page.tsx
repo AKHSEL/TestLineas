@@ -132,6 +132,7 @@ export default function PatientDetailPage() {
   const [portalEmail, setPortalEmail] = useState("");
   const [generatingPortal, setGeneratingPortal] = useState(false);
   const [revokingPortal, setRevokingPortal] = useState(false);
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
 
   const loadPatient = useCallback(async () => {
     setLoading(true);
@@ -256,7 +257,6 @@ export default function PatientDetailPage() {
   }
 
   async function revokePortal() {
-    if (!confirm("¿Revocar el acceso al portal de este paciente? Podrás volver a generarlo cuando quieras.")) return;
     setRevokingPortal(true);
     setError(null);
     try {
@@ -267,6 +267,7 @@ export default function PatientDetailPage() {
       }
       setPatient((current) => current ? { ...current, patient_user_id: null } : current);
       setPortalLink(null);
+      setConfirmRevoke(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo revocar el acceso.");
     } finally {
@@ -274,8 +275,8 @@ export default function PatientDetailPage() {
     }
   }
 
-  if (loading) return <main className="mx-auto min-h-screen max-w-6xl space-y-4 p-6"><div className="h-10 w-64 animate-pulse rounded bg-surface-container-low" /><div className="h-40 animate-pulse rounded-lg bg-surface-container-low" /></main>;
-  if (!patient) return <main className="flex min-h-screen items-center justify-center p-6"><div className="w-full max-w-md space-y-4"><StatusAlert>{error || "No se encontró la ficha."}</StatusAlert><button onClick={loadPatient} className="button-primary w-full">Reintentar</button></div></main>;
+  if (loading) return <div className="min-h-screen bg-surface"><ClinicalHeader compact right={<Link href="/doctor/patients" className="button-quiet">Volver a pacientes</Link>} /><DoctorWorkspace><main className="mx-auto w-full max-w-7xl space-y-4 px-5 py-8 sm:px-8 sm:py-10"><div className="h-10 w-64 animate-pulse rounded bg-surface-container-low" /><div className="h-40 animate-pulse rounded-lg bg-surface-container-low" /></main></DoctorWorkspace></div>;
+  if (!patient) return <div className="min-h-screen bg-surface"><ClinicalHeader compact right={<Link href="/doctor/patients" className="button-quiet">Volver a pacientes</Link>} /><DoctorWorkspace><main className="flex min-h-[60vh] items-center justify-center p-6"><div className="w-full max-w-md space-y-4"><StatusAlert>{error || "No se encontró la ficha."}</StatusAlert><button onClick={loadPatient} className="button-primary w-full">Reintentar</button></div></main></DoctorWorkspace></div>;
 
   return (
     <div className="min-h-screen bg-surface">
@@ -317,7 +318,15 @@ export default function PatientDetailPage() {
                     <span className="rounded-full bg-success-container px-3 py-1 text-xs font-bold text-success">Acceso activo</span>
                     {patient.email && <span className="text-sm text-on-surface-variant">{patient.email}</span>}
                   </div>
-                  <button onClick={revokePortal} disabled={revokingPortal} className="button-quiet text-sm text-error">{revokingPortal ? "Revocando…" : "Revocar acceso"}</button>
+                  {confirmRevoke ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-on-surface-variant">¿Confirmar revocación?</span>
+                      <button onClick={() => { void revokePortal(); }} disabled={revokingPortal} className="button-quiet text-sm text-error">{revokingPortal ? "Revocando…" : "Sí, revocar"}</button>
+                      <button onClick={() => setConfirmRevoke(false)} disabled={revokingPortal} className="button-quiet text-sm">Cancelar</button>
+                    </div>
+                  ) : (
+                    <button onClick={() => setConfirmRevoke(true)} className="button-quiet text-sm text-error">Revocar acceso</button>
+                  )}
                 </div>
               ) : portalLink ? (
                 <div className="space-y-3" aria-live="polite">

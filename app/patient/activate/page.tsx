@@ -69,11 +69,11 @@ function ActivateContent() {
 
   if (tokenError) return (
     <main className="flex min-h-screen items-center justify-center bg-surface p-6">
-      <div className="w-full max-w-md space-y-4">
-        <BrandMark />
+      <section className="clinical-card w-full max-w-md space-y-4 p-6 sm:p-8">
+        <div className="flex justify-center"><BrandMark /></div>
         <StatusAlert>{tokenError}</StatusAlert>
-        <p className="text-sm text-on-surface-variant">Si necesitas un nuevo enlace, consulta con tu profesional.</p>
-      </div>
+        <p className="text-sm text-on-surface-variant">Si necesitas un nuevo enlace, consulta con tu profesional responsable.</p>
+      </section>
     </main>
   );
 
@@ -101,7 +101,8 @@ function ActivateContent() {
           </div>
           <div>
             <label htmlFor="confirm-password" className="clinical-label">Confirmar contraseña</label>
-            <input id="confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="clinical-input" />
+            <input id="confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={`clinical-input ${confirmPassword && confirmPassword !== password ? "border-error ring-1 ring-error/40" : ""}`} aria-invalid={confirmPassword ? confirmPassword !== password : undefined} aria-describedby={confirmPassword && confirmPassword !== password ? "confirm-mismatch" : undefined} />
+            {confirmPassword && confirmPassword !== password && <p id="confirm-mismatch" className="mt-1.5 text-xs font-medium text-error">Las contraseñas no coinciden.</p>}
           </div>
           <button disabled={submitting} className="button-primary w-full">{submitting ? "Activando…" : "Activar mi cuenta"}</button>
         </form>

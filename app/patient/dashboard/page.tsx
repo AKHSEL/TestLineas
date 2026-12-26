@@ -97,7 +97,7 @@ export default function PatientDashboard() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
-        {error && <StatusAlert>{error}</StatusAlert>}
+        {error && <StatusAlert>{error} <button type="button" onClick={load} className="ml-1 font-bold underline">Reintentar</button></StatusAlert>}
 
         <header>
           <p className="eyebrow">Mi portal</p>
@@ -130,8 +130,8 @@ export default function PatientDashboard() {
 
         {evaluations.length === 0 ? (
           <section className="clinical-card px-6 py-14 text-center">
-            <h2 className="text-xl font-bold">Sin evaluaciones todavía</h2>
-            <p className="mt-2 text-sm text-on-surface-variant">Cuando completes tu primera evaluación, el resultado aparecerá aquí.</p>
+            <h2 className="text-xl font-bold">{pendingLinks.length > 0 ? "Comienza tu primera evaluación" : "Sin evaluaciones todavía"}</h2>
+            <p className="mt-2 text-sm text-on-surface-variant">{pendingLinks.length > 0 ? "Haz clic en «Comenzar» para realizar la prueba. El resultado quedará registrado aquí." : "Cuando completes tu primera evaluación, el resultado aparecerá aquí."}</p>
           </section>
         ) : (
           <section className="clinical-card overflow-hidden" aria-labelledby="history-title">
