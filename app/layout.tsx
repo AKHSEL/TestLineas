@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Test de las Líneas",
     description: "Evaluación psicológica profesional",
+    images: [{ url: "/brand/social-card.png", width: 1200, height: 630, alt: "Test de las Líneas" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/brand/social-card.png"],
   },
 };
 

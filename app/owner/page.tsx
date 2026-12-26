@@ -100,6 +100,8 @@ export default function OwnerPage() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
   const [copiedCreds, setCopiedCreds] = useState(false);
+  const [deletingConfirm, setDeletingConfirm] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/owner/licenses", { cache: "no-store" });
@@ -191,6 +193,23 @@ export default function OwnerPage() {
     setNewEmail(""); setNewPassword("");
     setCreating(false);
     await refresh();
+  }
+
+  async function deleteDoctor(userId: string) {
+    setDeleting(userId); setError(null);
+    const response = await fetch("/api/owner/doctors", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => null) as { error?: string } | null;
+      setError(data?.error ?? "No se pudo eliminar la cuenta.");
+    } else {
+      setDeletingConfirm(null);
+      await refresh();
+    }
+    setDeleting(null);
   }
 
   async function copyCredentials(em: string, pw: string) {
@@ -413,6 +432,8 @@ export default function OwnerPage() {
                 const st = getLicenseStatus(license);
                 const isSaving = saving === license.user_id;
                 const isClearConfirming = clearingExpiry === license.user_id;
+                const isDeleteConfirming = deletingConfirm === license.user_id;
+                const isDeleting = deleting === license.user_id;
                 return (
                   <div
                     key={license.user_id}
@@ -427,7 +448,18 @@ export default function OwnerPage() {
                           </p>
                         )}
                       </div>
-                      <StatusBadge status={st} />
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={st} />
+                        {isDeleteConfirming ? (
+                          <span className="flex items-center gap-1.5">
+                            <span className="text-xs text-on-surface-variant">¿Eliminar cuenta?</span>
+                            <button type="button" disabled={isDeleting} onClick={() => void deleteDoctor(license.user_id)} className="text-xs font-semibold text-error underline">{isDeleting ? "Eliminando…" : "Confirmar"}</button>
+                            <button type="button" onClick={() => setDeletingConfirm(null)} className="text-xs text-on-surface-variant underline">Cancelar</button>
+                          </span>
+                        ) : (
+                          <button type="button" onClick={() => setDeletingConfirm(license.user_id)} className="text-xs text-on-surface-variant underline hover:text-error" title="Eliminar cuenta">Eliminar</button>
+                        )}
+                      </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-[170px_200px_1fr] sm:items-start">

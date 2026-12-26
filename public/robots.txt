@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /doctor/
+Disallow: /owner/
+Disallow: /patient/
+Disallow: /api/
+Disallow: /completed/
+Disallow: /results/
+Allow: /
+
+Sitemap: https://test-lineas.vercel.app/sitemap.xml

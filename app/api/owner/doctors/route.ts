@@ -1,9 +1,18 @@
 import { requireLicenseOwner } from "@/lib/supabase/owner-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { rateLimit } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function getIp(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+}
+
 export async function POST(request: Request) {
+  if (!rateLimit(`create-doctor:${getIp(request)}`, 10, 60_000)) {
+    return Response.json({ error: "Demasiadas solicitudes. Espera un momento." }, { status: 429 });
+  }
+
   const auth = await requireLicenseOwner();
   if (!auth.ok) return auth.response;
 
@@ -58,4 +67,26 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ userId, email: created.user.email }, { status: 201 });
+}
+
+export async function DELETE(request: Request) {
+  if (!rateLimit(`delete-doctor:${getIp(request)}`, 10, 60_000)) {
+    return Response.json({ error: "Demasiadas solicitudes. Espera un momento." }, { status: 429 });
+  }
+
+  const auth = await requireLicenseOwner();
+  if (!auth.ok) return auth.response;
+
+  const body = await request.json().catch(() => null) as { userId?: unknown } | null;
+  if (!body || typeof body.userId !== "string") {
+    return Response.json({ error: "userId requerido." }, { status: 400 });
+  }
+
+  const admin = createSupabaseAdminClient();
+  if (!admin) return Response.json({ error: "Servicio no configurado." }, { status: 503 });
+
+  const { error } = await admin.auth.admin.deleteUser(body.userId);
+  if (error) return Response.json({ error: "No se pudo eliminar la cuenta." }, { status: 500 });
+
+  return Response.json({ ok: true });
 }

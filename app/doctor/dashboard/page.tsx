@@ -72,6 +72,14 @@ export default function DoctorDashboard() {
     {error && <StatusAlert>{error} <button type="button" onClick={loadData} className="ml-1 font-bold underline">Reintentar</button></StatusAlert>}
     {license && isLicenseReadOnly(license) && <StatusAlert tone="info">Licencia en modo solo lectura. Puedes consultar informes y exportar el historial; revisa los datos de contacto en “Licencia”.</StatusAlert>}
     {license && !isLicenseReadOnly(license) && daysRemaining !== null && daysRemaining <= 7 && <StatusAlert tone="info">La licencia vence el {license.valid_until?.split("-").reverse().join("/")}. Puedes ver los datos de contacto en “Licencia”.</StatusAlert>}
+    {!loading && patients.length === 0 && !error && (
+      <div className="clinical-card border-l-4 border-l-primary/40 p-6">
+        <p className="eyebrow text-primary">Primeros pasos</p>
+        <h2 className="mt-1 text-lg font-bold">Bienvenido al panel profesional</h2>
+        <p className="mt-2 text-sm text-on-surface-variant">Para comenzar, crea un paciente y comparte su token de acceso para que pueda iniciar la evaluación.</p>
+        <Link href="/doctor/patients" className="button-primary mt-4 inline-flex">Ir a Pacientes</Link>
+      </div>
+    )}
     <section className="clinical-card overflow-hidden" aria-labelledby="recent-patients-title"><div className="flex flex-col gap-3 border-b border-outline-variant/25 px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6"><div><p className="eyebrow">Seguimiento</p><h2 id="recent-patients-title" className="mt-1 text-xl font-bold">Pacientes recientes</h2><p className="mt-1 text-sm text-on-surface-variant">Accede rápidamente a las últimas fichas actualizadas.</p></div><Link href="/doctor/patients" className="button-secondary">Ver todos los pacientes</Link></div><PatientList patients={patients} loading={loading} preview /></section>
     <div className="flex justify-end"><button disabled={!evaluations.length} onClick={() => { void downloadExcel(evaluations).catch(() => setError("No se pudo exportar el historial en Excel.")); }} className="button-secondary">Exportar historial completo</button></div>
   </main></DoctorWorkspace></div>;
