@@ -263,7 +263,7 @@ export default function OwnerPage() {
                       <StatusBadge status={st} />
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-[170px_200px_1fr] sm:items-end">
+                    <div className="grid gap-4 sm:grid-cols-[170px_200px_1fr] sm:items-start">
                       <div>
                         <label className="clinical-label" htmlFor={`status-${license.user_id}`}>Estado</label>
                         <select
@@ -336,7 +336,8 @@ export default function OwnerPage() {
                         )}
                       </div>
 
-                      <div className="flex sm:justify-end">
+                      <div className="flex flex-col sm:justify-end">
+                        <span className="clinical-label invisible hidden sm:block" aria-hidden="true">&nbsp;</span>
                         <button
                           type="button"
                           className="button-primary w-full sm:w-auto"
