@@ -340,7 +340,7 @@ export default function OwnerPage() {
                         <span className="clinical-label invisible hidden sm:block" aria-hidden="true">&nbsp;</span>
                         <button
                           type="button"
-                          className="button-primary w-full sm:w-auto"
+                          className="button-primary"
                           disabled={saving !== null}
                           onClick={() => void save(license)}
                         >
