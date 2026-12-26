@@ -75,6 +75,13 @@ function StatCard({ label, value, accent }: { label: string; value: number; acce
   );
 }
 
+function generatePassword(): string {
+  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$";
+  return Array.from(crypto.getRandomValues(new Uint8Array(14)))
+    .map(b => chars[b % chars.length])
+    .join("");
+}
+
 export default function OwnerPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -84,6 +91,15 @@ export default function OwnerPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [clearingExpiry, setClearingExpiry] = useState<string | null>(null);
+
+  const [showNewDoctor, setShowNewDoctor] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordVisible, setNewPasswordVisible] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
+  const [copiedCreds, setCopiedCreds] = useState(false);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/owner/licenses", { cache: "no-store" });
@@ -155,6 +171,32 @@ export default function OwnerPage() {
   async function logout() {
     await createSupabaseBrowserClient()?.auth.signOut();
     setSession(false); setLicenses([]); setEmail(""); setError(null);
+  }
+
+  async function createDoctor(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCreating(true); setCreateError(null);
+    const response = await fetch("/api/owner/doctors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: newEmail, password: newPassword }),
+    });
+    const data = await response.json().catch(() => null) as { error?: string } | null;
+    if (!response.ok) {
+      setCreateError(data?.error ?? "No se pudo crear la cuenta.");
+      setCreating(false);
+      return;
+    }
+    setCreated({ email: newEmail, password: newPassword });
+    setNewEmail(""); setNewPassword("");
+    setCreating(false);
+    await refresh();
+  }
+
+  async function copyCredentials(em: string, pw: string) {
+    await navigator.clipboard.writeText(`Correo: ${em}\nContraseña: ${pw}`);
+    setCopiedCreds(true);
+    setTimeout(() => setCopiedCreds(false), 2000);
   }
 
   const statuses = licenses.map(getLicenseStatus);
@@ -240,7 +282,7 @@ export default function OwnerPage() {
           <p className="mt-8 text-sm text-on-surface-variant">Cargando…</p>
         ) : session ? (
           <>
-            <div className="mb-8 flex items-start justify-between gap-4">
+            <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <p className="eyebrow mb-1">Panel de administración</p>
                 <h1 className="text-2xl font-extrabold tracking-tight">Licencias activas</h1>
@@ -248,7 +290,106 @@ export default function OwnerPage() {
                   {licenses.length} {licenses.length === 1 ? "cuenta registrada" : "cuentas registradas"} · horario Perú (UTC−5)
                 </p>
               </div>
+              <button
+                type="button"
+                className="button-primary shrink-0"
+                onClick={() => { setShowNewDoctor(v => !v); setCreated(null); setCreateError(null); }}
+              >
+                {showNewDoctor ? "Cancelar" : "+ Nuevo doctor"}
+              </button>
             </div>
+
+            {showNewDoctor && (
+              <div className="clinical-card mb-6 border-primary/20 p-6">
+                {created ? (
+                  <div>
+                    <p className="eyebrow mb-1 text-success">Cuenta creada</p>
+                    <h2 className="mb-4 text-lg font-bold">Comparte estas credenciales</h2>
+                    <div className="rounded-lg border border-outline-variant bg-surface-container-low p-4 font-mono text-sm">
+                      <p><span className="text-on-surface-variant">Correo: </span>{created.email}</p>
+                      <p className="mt-1"><span className="text-on-surface-variant">Contraseña: </span>{created.password}</p>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        className="button-primary"
+                        onClick={() => void copyCredentials(created.email, created.password)}
+                      >
+                        {copiedCreds ? "¡Copiado!" : "Copiar credenciales"}
+                      </button>
+                      <a
+                        href={`mailto:${created.email}?subject=Acceso%20al%20panel%20de%20Test%20de%20las%20L%C3%ADneas&body=Hola%2C%0A%0ATu%20cuenta%20ha%20sido%20creada.%0A%0ACorreo%3A%20${encodeURIComponent(created.email)}%0AContrase%C3%B1a%3A%20${encodeURIComponent(created.password)}%0A%0AIngresa%20en%3A%20${encodeURIComponent(typeof window !== "undefined" ? window.location.origin + "/doctor" : "/doctor")}`}
+                        className="button-secondary"
+                      >
+                        Enviar por correo
+                      </a>
+                      <button
+                        type="button"
+                        className="button-quiet"
+                        onClick={() => { setCreated(null); setShowNewDoctor(false); }}
+                      >
+                        Listo
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={createDoctor}>
+                    <h2 className="mb-5 text-lg font-bold">Nueva cuenta de doctor</h2>
+                    {createError && <div className="mb-4"><StatusAlert>{createError}</StatusAlert></div>}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <label className="clinical-label" htmlFor="new-email">Correo electrónico</label>
+                        <input
+                          id="new-email"
+                          type="email"
+                          className="clinical-input"
+                          autoComplete="off"
+                          required
+                          value={newEmail}
+                          onChange={e => setNewEmail(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="clinical-label" htmlFor="new-password">Contraseña inicial</label>
+                        <div className="relative">
+                          <input
+                            id="new-password"
+                            type={newPasswordVisible ? "text" : "password"}
+                            className="clinical-input pr-20"
+                            autoComplete="new-password"
+                            minLength={8}
+                            required
+                            value={newPassword}
+                            onChange={e => setNewPassword(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setNewPasswordVisible(v => !v)}
+                            className="absolute inset-y-0 right-1 my-1 min-w-16 rounded px-2 text-xs font-bold text-primary hover:bg-primary-container"
+                          >
+                            {newPasswordVisible ? "Ocultar" : "Mostrar"}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex items-end">
+                        <button
+                          type="button"
+                          className="button-secondary w-full"
+                          onClick={() => setNewPassword(generatePassword())}
+                        >
+                          Generar contraseña
+                        </button>
+                      </div>
+                    </div>
+                    <div className="mt-5 flex gap-3">
+                      <button type="submit" className="button-primary" disabled={creating}>
+                        {creating ? "Creando…" : "Crear cuenta"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            )}
 
             {licenses.length > 0 && (
               <div className="mb-8 grid grid-cols-3 gap-3 sm:grid-cols-3">
