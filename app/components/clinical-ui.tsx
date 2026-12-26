@@ -5,7 +5,7 @@ export function BrandMark({ compact = false, inverse = false }: { compact?: bool
   return (
     <div className="flex items-center gap-3" aria-label="Test de las Líneas">
       <span className={`${compact ? "h-11 w-11" : "h-14 w-14"} flex shrink-0 items-center justify-center rounded-full ${inverse ? "bg-white" : "bg-white/80"}`}>
-        <Image src="/brand/inspector-mark.svg" alt="" width={52} height={52} className="h-full w-full object-contain p-1" unoptimized />
+        <Image src="/brand/logo.svg" alt="" width={52} height={52} className="h-full w-full object-contain p-1" unoptimized />
       </span>
       <span className="leading-tight">
         <span className={`block font-display text-[15px] font-semibold tracking-tight ${inverse ? "text-white" : "text-on-surface"}`}>Test de las Líneas</span>
