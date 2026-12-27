@@ -632,17 +632,25 @@ export default function OwnerPage() {
                   onKeyDown={(e) => { if (e.key === "Escape") setDeletingConfirm(null); }}
                 >
                   <section role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl sm:p-8">
-                    <h2 id="delete-dialog-title" className="text-lg font-bold">Eliminar cuenta</h2>
-                    <p className="mt-2 text-sm text-on-surface-variant">
-                      ¿Seguro que quieres eliminar la cuenta de <strong className="text-on-surface">{target?.email}</strong>?
-                    </p>
-                    <p className="mt-1 text-sm text-on-surface-variant">Esta acción no se puede deshacer. Se revocarán sus accesos y se eliminará su licencia.</p>
-                    <div className="mt-6 flex justify-end gap-3">
-                      <button type="button" autoFocus onClick={() => setDeletingConfirm(null)} disabled={isDeleting} className="button-quiet">
-                        Cancelar
+                    <div className="flex flex-col items-center text-center">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-error-container">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-error" aria-hidden="true">
+                          <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        </svg>
+                      </div>
+                      <h2 id="delete-dialog-title" className="mt-4 text-lg font-bold">Eliminar cuenta</h2>
+                      <p className="mt-2 text-sm text-on-surface-variant">
+                        ¿Seguro que quieres eliminar la cuenta de
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold text-on-surface">{target?.email}</p>
+                      <p className="mt-3 text-xs text-on-surface-variant">Esta acción no se puede deshacer. Se revocarán sus accesos y se eliminará su licencia.</p>
+                    </div>
+                    <div className="mt-6 flex flex-col gap-2">
+                      <button type="button" onClick={() => void deleteDoctor(deletingConfirm)} disabled={isDeleting} className="w-full rounded-lg bg-error py-2.5 text-sm font-semibold text-white hover:bg-error/90 disabled:opacity-50">
+                        {isDeleting ? "Eliminando…" : "Sí, eliminar cuenta"}
                       </button>
-                      <button type="button" onClick={() => void deleteDoctor(deletingConfirm)} disabled={isDeleting} className="rounded-lg bg-error px-4 py-2 text-sm font-semibold text-white hover:bg-error/90 disabled:opacity-50">
-                        {isDeleting ? "Eliminando…" : "Eliminar cuenta"}
+                      <button type="button" autoFocus onClick={() => setDeletingConfirm(null)} disabled={isDeleting} className="button-quiet w-full">
+                        Cancelar
                       </button>
                     </div>
                   </section>
