@@ -104,6 +104,7 @@ function HomeContent() {
   const token = searchParams.get("token");
   const [sessionStatus, setSessionStatus] = useState<"loading" | "valid" | "invalid">(token ? "loading" : "invalid");
   const [linkedPatient, setLinkedPatient] = useState(false);
+  const [hasPriorDemographics, setHasPriorDemographics] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [consentSaving, setConsentSaving] = useState(false);
@@ -133,7 +134,7 @@ function HomeContent() {
     fetch(`/api/test/session?token=${encodeURIComponent(token)}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("invalid");
-        return response.json() as Promise<{ nombre: string | null; apellido: string | null }>;
+        return response.json() as Promise<{ nombre: string | null; apellido: string | null; lastDemographics: { edad: string; sexo: string; estadoCivil: string; ocupacion: string; estudios: string; convivientes: string } | null }>;
       })
       .then((data) => {
         if (!active) return;
@@ -141,6 +142,15 @@ function HomeContent() {
           setNombre(data.nombre);
           setApellido(data.apellido);
           setLinkedPatient(true);
+          if (data.lastDemographics) {
+            setEdad(data.lastDemographics.edad);
+            setSexo(data.lastDemographics.sexo);
+            setEstadoCivil(data.lastDemographics.estadoCivil);
+            setOcupacion(data.lastDemographics.ocupacion);
+            setEstudios(data.lastDemographics.estudios);
+            setConvivientes(data.lastDemographics.convivientes);
+            setHasPriorDemographics(true);
+          }
         }
         setSessionStatus("valid");
       })
@@ -149,10 +159,24 @@ function HomeContent() {
   }, [token]);
 
   function continueToDetails() {
-    if (consentAccepted && consentRecorded && !consentSaving) {
-      setStep(2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!consentAccepted || !consentRecorded || consentSaving) return;
+    if (linkedPatient && hasPriorDemographics) {
+      sessionStorage.setItem("userData", JSON.stringify({
+        nombre: nombre.trim(),
+        apellido: apellido.trim(),
+        edad,
+        sexo,
+        estadoCivil,
+        ocupacion: ocupacion.trim(),
+        estudios: estudios.trim(),
+        convivientes: convivientes.trim(),
+      }));
+      sessionStorage.removeItem("testOrder");
+      router.push(`/test?token=${encodeURIComponent(token!)}`);
+      return;
     }
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleConsentChange(checked: boolean) {

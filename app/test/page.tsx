@@ -203,7 +203,8 @@ export default function TestPage() {
             <div>
               <p className="eyebrow">Evaluación</p>
               <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Ordena los estímulos</h1>
-              <p className="mt-2 text-sm leading-5 text-on-surface-variant">Toca o arrastra cada imagen, desde la que más te gusta hasta la que menos. No hay respuestas correctas o incorrectas.</p>
+              <p className="mt-2 text-sm leading-5 text-on-surface-variant lg:hidden">Toca las imágenes en orden, desde la que más te gusta hasta la que menos. No hay respuestas correctas o incorrectas.</p>
+              <p className="mt-2 hidden text-sm leading-5 text-on-surface-variant lg:block">Toca o arrastra cada imagen, desde la que más te gusta hasta la que menos. No hay respuestas correctas o incorrectas.</p>
             </div>
             <div className="clinical-card p-3" aria-live="polite">
               <div className="flex items-center justify-between text-sm">
@@ -219,7 +220,7 @@ export default function TestPage() {
           <section className="space-y-4" aria-label="Área de ordenamiento">
             <div className="clinical-card min-w-0 p-3 sm:p-4">
               <div className="mb-3 flex items-end justify-between gap-3">
-                <div><p className="eyebrow">Estímulos disponibles</p><h2 className="mt-1 text-lg font-bold">Elige el siguiente</h2></div>
+                <div><p className="eyebrow">Estímulos disponibles</p><h2 className="mt-1 text-lg font-bold">{complete ? "Ya elegiste las nueve imágenes" : `Elige la posición ${order.length + 1}`}</h2></div>
               </div>
               <div className="mx-auto grid w-full max-w-[315px] grid-cols-3 gap-2" onDragOver={(event) => event.preventDefault()}>
                 {lineImages.map((item) => {
@@ -248,13 +249,12 @@ export default function TestPage() {
 
             <div className="clinical-card min-w-0 p-3 sm:p-4">
               <div className="mb-3 flex items-end justify-between gap-4">
-                <div><p className="eyebrow">Tu secuencia</p><h2 className="mt-1 text-lg font-bold">De mayor a menor preferencia</h2><p className="mt-1 text-xs text-on-surface-variant">Para cambiar el orden, toca una imagen y luego su nueva posición, o arrástrala.</p></div>
+                <div><p className="eyebrow">Tu secuencia</p><h2 className="mt-1 text-lg font-bold">De mayor a menor preferencia</h2><p className="mt-1 text-xs text-on-surface-variant lg:hidden">Para cambiar el orden, toca una imagen de esta secuencia y luego la posición donde quieres ponerla.</p><p className="mt-1 hidden text-xs text-on-surface-variant lg:block">Para cambiar el orden, toca una imagen y luego su nueva posición, o arrástrala.</p></div>
                 <button type="button" onClick={undoLast} disabled={order.length === 0 || submitting} className="button-quiet px-2">Deshacer</button>
               </div>
               <div className="mb-3 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide text-on-surface-variant"><span className="rounded-full bg-primary-container px-2.5 py-1">1 = Más me gusta</span><span className="rounded-full bg-surface-container-low px-2.5 py-1">9 = Menos me gusta</span></div>
-              <p className="mb-2 text-xs text-on-surface-variant sm:hidden">Desliza la fila para ver las nueve posiciones.</p>
-              <div className="overflow-x-auto pb-2" aria-label="Secuencia horizontal de la posición 1 a la 9">
-                <div className="mx-auto grid w-full min-w-[792px] max-w-[1050px] grid-cols-9 gap-2">
+              <div aria-label="Secuencia de la posición 1 a la 9">
+                <div className="mx-auto grid w-full max-w-[315px] grid-cols-3 gap-2 lg:max-w-[1050px] lg:grid-cols-9">
                   {slots.map((slotId, index) => {
                     const image = slotId ? getImage(slotId) : null;
                     const nextPosition = index === order.length;
@@ -271,7 +271,7 @@ export default function TestPage() {
                         onDrop={(event) => { event.preventDefault(); dropAt(index); }}
                         aria-pressed={selectedSlotIndex === index}
                         aria-label={image ? `${image.alt}, posición ${index + 1}. Toca para cambiar su posición` : `Posición ${index + 1} vacía${selectedSlotIndex !== null ? ", tocar para mover aquí" : ""}`}
-                        className={`relative flex aspect-square min-h-20 items-center justify-center rounded-lg border-2 ${dragOverIndex === index || selectedSlotIndex === index ? "border-primary bg-primary-container/70" : image ? "border-primary/25 bg-white" : "border-dashed border-outline-variant/45 bg-surface-container-low/60"} ${image ? "cursor-grab" : "cursor-pointer"}`}
+                        className={`relative flex aspect-square min-h-20 items-center justify-center rounded-lg border-2 ${dragOverIndex === index || selectedSlotIndex === index ? "border-primary bg-primary-container/70" : image ? "border-primary/25 bg-white" : "border-dashed border-outline-variant/45 bg-surface-container-low/60"} ${image ? "lg:cursor-grab" : "cursor-pointer"}`}
                       >
                         <span className="absolute left-1.5 top-1.5 z-10 flex h-6 min-w-6 items-center justify-center rounded bg-on-surface px-1 text-[10px] font-extrabold text-white">{index + 1}</span>
                         {image ? (
@@ -296,11 +296,11 @@ export default function TestPage() {
 
       {confirmOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-on-surface/45 p-0 sm:items-center sm:p-6" role="presentation" onKeyDown={(event) => { if (event.key === "Escape" && !submitting) setConfirmOpen(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-lg rounded-t-xl bg-white p-6 shadow-2xl sm:rounded-xl sm:p-8">
+          <section role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="max-h-[95dvh] w-full max-w-lg overflow-y-auto rounded-t-xl bg-white p-6 shadow-2xl sm:rounded-xl sm:p-8">
             <p className="eyebrow">Confirmación final</p>
             <h2 id="confirm-title" className="mt-2 text-2xl font-extrabold">¿Enviar esta secuencia?</h2>
             <p className="mt-3 text-sm leading-6 text-on-surface-variant">Después de enviarla no podrás modificar tus respuestas. Los resultados estarán disponibles únicamente para el profesional responsable.</p>
-            <div className="mt-5 grid grid-cols-9 gap-1.5 rounded-lg bg-surface-container-low p-3" aria-label="Resumen de la secuencia">
+            <div className="mx-auto mt-5 grid max-w-[315px] grid-cols-3 gap-2 rounded-lg bg-surface-container-low p-3 sm:max-w-none sm:grid-cols-9 sm:gap-1.5" aria-label="Resumen de la secuencia">
               {order.map((id, index) => <div key={id} className="relative aspect-square rounded bg-white p-0.5"><Image src={getImage(id).src} alt={`Posición ${index + 1}`} width={80} height={80} className="h-full w-full object-contain" /><span className="absolute -left-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-white">{index + 1}</span></div>)}
             </div>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
