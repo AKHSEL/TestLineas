@@ -640,10 +640,10 @@ export default function OwnerPage() {
                       </div>
                       <h2 id="delete-dialog-title" className="mt-4 text-lg font-bold">Eliminar cuenta</h2>
                       <p className="mt-2 text-sm text-on-surface-variant">
-                        ¿Seguro que quieres eliminar la cuenta de
+                        Estás a punto de eliminar permanentemente la cuenta de
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold text-on-surface">{target?.email}</p>
-                      <p className="mt-3 text-xs text-on-surface-variant">Esta acción no se puede deshacer. Se revocarán sus accesos y se eliminará su licencia.</p>
+                      <p className="mt-1 text-sm font-semibold text-on-surface">{target?.email}</p>
+                      <p className="mt-3 text-xs text-on-surface-variant">Se revocarán sus accesos y se eliminará su licencia. Esta acción no se puede deshacer.</p>
                     </div>
                     <div className="mt-6 flex flex-col gap-2">
                       <button type="button" onClick={() => void deleteDoctor(deletingConfirm)} disabled={isDeleting} className="w-full rounded-lg bg-error py-2.5 text-sm font-semibold text-white hover:bg-error/90 disabled:opacity-50">
