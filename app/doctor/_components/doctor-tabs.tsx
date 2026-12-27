@@ -64,9 +64,8 @@ export function DoctorTabs() {
   return (
     <>
     <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-outline-variant/25 bg-white px-2 py-6 lg:w-56 lg:px-4">
-      <div className="mb-5 flex items-center justify-center gap-2 lg:justify-start lg:px-1">
+      <div className="mb-5 flex items-center justify-center lg:justify-start lg:px-1">
         <BrandMark compact />
-        <span className="hidden text-sm font-semibold tracking-tight text-on-surface lg:inline">Test de las Líneas</span>
       </div>
       <p className="hidden px-3 text-xs font-semibold uppercase tracking-wide text-on-surface-variant lg:block">Área profesional</p>
       <nav aria-label="Navegación profesional" className="flex flex-col gap-1 lg:mt-3">
