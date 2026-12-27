@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { BrandMark } from "@/app/components/clinical-ui";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { daysUntilLicenseExpiry, isLicenseReadOnly, type TestLicense } from "@/lib/license";
 
 const sections = [
@@ -21,6 +23,7 @@ function SectionIcon({ name }: { name: (typeof sections)[number]["icon"] }) {
 
 export function DoctorTabs() {
   const pathname = usePathname();
+  const router = useRouter();
   const [licenseOpen, setLicenseOpen] = useState(false);
   const [license, setLicense] = useState<TestLicense | null>(null);
   const [licenseLoading, setLicenseLoading] = useState(false);
@@ -45,6 +48,11 @@ export function DoctorTabs() {
     }
   }
 
+  async function handleLogout() {
+    await createSupabaseBrowserClient()?.auth.signOut();
+    router.replace("/doctor");
+  }
+
   const daysRemaining = daysUntilLicenseExpiry(license);
   const licenseStatus = license?.status === "suspended" ? "Suspendida"
     : license?.status === "missing" ? "Sin activar"
@@ -56,8 +64,12 @@ export function DoctorTabs() {
   return (
     <>
     <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-outline-variant/25 bg-white px-2 py-6 lg:w-56 lg:px-4">
+      <div className="mb-5 flex items-center justify-center gap-2 lg:justify-start lg:px-1">
+        <BrandMark compact />
+        <span className="hidden text-sm font-semibold tracking-tight text-on-surface lg:inline">Test de las Líneas</span>
+      </div>
       <p className="hidden px-3 text-xs font-semibold uppercase tracking-wide text-on-surface-variant lg:block">Área profesional</p>
-      <nav aria-label="Navegación profesional" className="flex flex-col gap-1 lg:mt-5">
+      <nav aria-label="Navegación profesional" className="flex flex-col gap-1 lg:mt-3">
         {sections.map((section) => {
           const active = section.href === "/doctor/patients"
             ? pathname.startsWith(section.href)
@@ -78,6 +90,10 @@ export function DoctorTabs() {
         })}
       </nav>
       <div className="mt-auto border-t border-outline-variant/25 pt-3">
+        <button type="button" onClick={() => void handleLogout()} aria-label="Cerrar sesión" title="Cerrar sesión" className="flex h-11 w-full items-center justify-center gap-3 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:justify-start lg:px-3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 17l5-5-5-5M21 12H9" /></svg>
+          <span className="hidden lg:inline">Cerrar sesión</span>
+        </button>
         <button type="button" onClick={() => void openLicense()} aria-label="Ver información de licencia" title="Licencia" className="flex h-11 w-full items-center justify-center gap-3 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:justify-start lg:px-3">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h4" /></svg>
           <span className="hidden lg:inline">Licencia</span>

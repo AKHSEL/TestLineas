@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
+import { StatusAlert } from "@/app/components/clinical-ui";
 import { DoctorWorkspace } from "@/app/doctor/_components/doctor-tabs";
 import { Patient, PatientList } from "@/app/doctor/_components/patient-directory";
 import { downloadExcelFile, type ExcelColumn } from "@/lib/excel-export";
@@ -64,10 +64,9 @@ export default function DoctorDashboard() {
   }, [router]);
 
   useEffect(() => { void loadData(); }, [loadData]);
-  async function logout() { await createSupabaseBrowserClient()?.auth.signOut(); router.replace("/doctor"); }
   const daysRemaining = daysUntilLicenseExpiry(license);
 
-  return <div className="min-h-screen bg-surface"><ClinicalHeader compact right={<button onClick={logout} className="button-quiet">Cerrar sesión</button>} /><DoctorWorkspace><main className="mx-auto w-full min-w-0 max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
+  return <div className="min-h-screen bg-surface"><DoctorWorkspace><main className="mx-auto w-full min-w-0 max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="eyebrow">Área profesional</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Panel clínico</h1><p className="mt-2 text-sm text-on-surface-variant">Resumen de pacientes y evaluaciones.</p></div>{!loading && <div className="flex flex-wrap gap-5"><Stat label="Pacientes" value={patients.length} /><Stat label="Evaluaciones" value={evaluations.length} /></div>}</header>
     {error && <StatusAlert>{error} <button type="button" onClick={loadData} className="ml-1 font-bold underline">Reintentar</button></StatusAlert>}
     {license && isLicenseReadOnly(license) && <StatusAlert tone="info">Licencia en modo solo lectura. Puedes consultar informes y exportar el historial; revisa los datos de contacto en “Licencia”.</StatusAlert>}

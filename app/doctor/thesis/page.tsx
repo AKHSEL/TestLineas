@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
+import { StatusAlert } from "@/app/components/clinical-ui";
 import { DoctorWorkspace } from "@/app/doctor/_components/doctor-tabs";
 import { downloadExcelFile, type ExcelColumn } from "@/lib/excel-export";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -93,13 +93,7 @@ export default function ThesisPage() {
     }
   }
 
-  async function logout() {
-    await createSupabaseBrowserClient()?.auth.signOut();
-    router.replace("/doctor");
-  }
-
   return <div className="min-h-screen bg-surface">
-    <ClinicalHeader compact right={<button onClick={logout} className="button-quiet">Cerrar sesión</button>} />
     <DoctorWorkspace>
     <main className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-5 py-8 sm:px-8 sm:py-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

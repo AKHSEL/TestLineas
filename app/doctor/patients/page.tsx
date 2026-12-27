@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
+import { StatusAlert } from "@/app/components/clinical-ui";
 import { DoctorWorkspace } from "@/app/doctor/_components/doctor-tabs";
 import { Patient, PatientList, PatientRegistrationForm } from "@/app/doctor/_components/patient-directory";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -43,7 +43,6 @@ export default function PatientsPage() {
   useEffect(() => { void loadPatients(); }, [loadPatients]);
   useEffect(() => { setOrigin(window.location.origin); }, []);
   const readOnly = isLicenseReadOnly(license);
-  async function logout() { await createSupabaseBrowserClient()?.auth.signOut(); router.replace("/doctor"); }
 
   async function createInvitation() {
     setCreatingInvitation(true); setError(null); setCopiedToken(null);
@@ -67,7 +66,7 @@ export default function PatientsPage() {
     catch { setError("No se pudo copiar el enlace."); }
   }
 
-  return <div className="min-h-screen bg-surface"><ClinicalHeader compact right={<button onClick={logout} className="button-quiet">Cerrar sesión</button>} /><DoctorWorkspace><main className="mx-auto w-full min-w-0 max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
+  return <div className="min-h-screen bg-surface"><DoctorWorkspace><main className="mx-auto w-full min-w-0 max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="eyebrow">Área profesional</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Pacientes</h1><p className="mt-2 text-sm text-on-surface-variant">Directorio completo, búsqueda y seguimiento longitudinal.</p></div>{!loading && <div className="rounded-lg border border-outline-variant/35 bg-white px-4 py-3"><span className="block text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">Pacientes registrados</span><span className="mt-1 block text-2xl font-extrabold text-primary">{patients.length}</span></div>}</header>
     {error && <StatusAlert>{error} <button type="button" onClick={loadPatients} className="ml-1 font-bold underline">Reintentar</button></StatusAlert>}
     {!loading && readOnly && <StatusAlert tone="info">Modo solo lectura: puedes consultar las fichas, abrir informes y exportarlos. Para nuevas evaluaciones, renueva la licencia.</StatusAlert>}

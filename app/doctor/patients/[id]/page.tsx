@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
+import { StatusAlert } from "@/app/components/clinical-ui";
 import { DoctorWorkspace } from "@/app/doctor/_components/doctor-tabs";
 import { ScanTestModal } from "@/app/doctor/_components/scan-test-modal";
 import { downloadExcelFile, type ExcelColumn } from "@/lib/excel-export";
@@ -275,14 +275,14 @@ export default function PatientDetailPage() {
     }
   }
 
-  if (loading) return <div className="min-h-screen bg-surface"><ClinicalHeader compact right={<Link href="/doctor/patients" className="button-quiet">Volver a pacientes</Link>} /><DoctorWorkspace><main className="mx-auto w-full max-w-7xl space-y-4 px-5 py-8 sm:px-8 sm:py-10"><div className="h-10 w-64 animate-pulse rounded bg-surface-container-low" /><div className="h-40 animate-pulse rounded-lg bg-surface-container-low" /></main></DoctorWorkspace></div>;
-  if (!patient) return <div className="min-h-screen bg-surface"><ClinicalHeader compact right={<Link href="/doctor/patients" className="button-quiet">Volver a pacientes</Link>} /><DoctorWorkspace><main className="flex min-h-[60vh] items-center justify-center p-6"><div className="w-full max-w-md space-y-4"><StatusAlert>{error || "No se encontró la ficha."}</StatusAlert><button onClick={loadPatient} className="button-primary w-full">Reintentar</button></div></main></DoctorWorkspace></div>;
+  if (loading) return <div className="min-h-screen bg-surface"><DoctorWorkspace><main className="mx-auto w-full max-w-7xl space-y-4 px-5 py-8 sm:px-8 sm:py-10"><Link href="/doctor/patients" className="button-quiet mb-2 inline-flex">← Pacientes</Link><div className="h-10 w-64 animate-pulse rounded bg-surface-container-low" /><div className="h-40 animate-pulse rounded-lg bg-surface-container-low" /></main></DoctorWorkspace></div>;
+  if (!patient) return <div className="min-h-screen bg-surface"><DoctorWorkspace><main className="flex min-h-[60vh] items-center justify-center p-6"><div className="w-full max-w-md space-y-4"><Link href="/doctor/patients" className="button-quiet mb-2 inline-flex">← Pacientes</Link><StatusAlert>{error || "No se encontró la ficha."}</StatusAlert><button onClick={loadPatient} className="button-primary w-full">Reintentar</button></div></main></DoctorWorkspace></div>;
 
   return (
     <div className="min-h-screen bg-surface">
-      <ClinicalHeader compact right={<Link href="/doctor/patients" className="button-quiet">Volver a pacientes</Link>} />
       <DoctorWorkspace>
       <main className="mx-auto w-full min-w-0 max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
+        <Link href="/doctor/patients" className="button-quiet inline-flex">← Pacientes</Link>
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div><p className="eyebrow">Ficha longitudinal</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{patient.nombre} {patient.apellido}</h1><p className="mt-2 text-sm text-on-surface-variant">{patient.document_type ? `${DOCUMENT_TYPE_LABELS[patient.document_type]} ${maskDocument(patient.document_number)} · ` : "Sin documento · "}{evaluations.length} {evaluations.length === 1 ? "evaluación registrada" : "evaluaciones registradas"}</p></div>
           <div className="flex flex-wrap gap-2">{!readOnly && <button type="button" onClick={() => setEditing((current) => !current)} className="button-secondary">{editing ? "Cancelar edición" : "Editar datos"}</button>}<button onClick={() => { void exportPatient(patient).catch(() => setError("No se pudo exportar la evolución en Excel.")); }} disabled={!evaluations.length} className="button-secondary">Exportar evolución</button>{!readOnly && <><ScanTestModal patientId={id} onSaved={loadPatient} /><button onClick={createLink} disabled={creatingLink} className="button-primary">{creatingLink ? "Generando…" : "Nueva evaluación"}</button></>}</div>
