@@ -83,6 +83,12 @@ function PatientLoginContent() {
             </div>
             <button disabled={loading} className="button-primary w-full">{loading ? "Ingresando…" : "Ingresar"}</button>
           </form>
+          <p className="mt-5 text-center text-sm text-on-surface-variant">
+            ¿Eres profesional?{" "}
+            <a href="/doctor" className="font-medium text-primary underline-offset-2 hover:underline">
+              Accede aquí
+            </a>
+          </p>
         </div>
       </section>
     </main>
