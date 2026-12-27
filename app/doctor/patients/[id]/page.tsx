@@ -318,15 +318,7 @@ export default function PatientDetailPage() {
                     <span className="rounded-full bg-success-container px-3 py-1 text-xs font-bold text-success">Acceso activo</span>
                     {patient.email && <span className="text-sm text-on-surface-variant">{patient.email}</span>}
                   </div>
-                  {confirmRevoke ? (
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-on-surface-variant">¿Confirmar revocación?</span>
-                      <button onClick={() => { void revokePortal(); }} disabled={revokingPortal} className="button-quiet text-sm text-error">{revokingPortal ? "Revocando…" : "Sí, revocar"}</button>
-                      <button onClick={() => setConfirmRevoke(false)} disabled={revokingPortal} className="button-quiet text-sm">Cancelar</button>
-                    </div>
-                  ) : (
-                    <button onClick={() => setConfirmRevoke(true)} className="button-quiet text-sm text-error">Revocar acceso</button>
-                  )}
+                  <button onClick={() => setConfirmRevoke(true)} className="button-quiet text-sm text-error">Revocar acceso</button>
                 </div>
               ) : portalLink ? (
                 <div className="space-y-3" aria-live="polite">
@@ -415,6 +407,38 @@ export default function PatientDetailPage() {
         )}
       </main>
       </DoctorWorkspace>
+
+      {confirmRevoke && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/45 p-4"
+          role="presentation"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmRevoke(false); }}
+          onKeyDown={(e) => { if (e.key === "Escape") setConfirmRevoke(false); }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="revoke-dialog-title" className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-error-container">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-error" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <h2 id="revoke-dialog-title" className="mt-4 text-lg font-bold">Revocar acceso al portal</h2>
+              <p className="mt-2 text-sm text-on-surface-variant">
+                Estás a punto de revocar el acceso de <strong className="text-on-surface">{patient.nombre} {patient.apellido}</strong> al portal.
+              </p>
+              <p className="mt-2 text-xs text-on-surface-variant">Deberás generar un nuevo enlace si quiere volver a activar su cuenta.</p>
+            </div>
+            <div className="mt-6 flex flex-col gap-2">
+              <button type="button" onClick={() => void revokePortal()} disabled={revokingPortal} className="w-full rounded-lg bg-error py-2.5 text-sm font-semibold text-white hover:bg-error/90 disabled:opacity-50">
+                {revokingPortal ? "Revocando…" : "Sí, revocar acceso"}
+              </button>
+              <button type="button" autoFocus onClick={() => setConfirmRevoke(false)} disabled={revokingPortal} className="button-quiet w-full">
+                Cancelar
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
