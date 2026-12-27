@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandMark } from "@/app/components/clinical-ui";
@@ -31,6 +31,14 @@ export function DoctorTabs() {
   const doctorName = process.env.NEXT_PUBLIC_DOCTOR_NAME || "Profesional responsable";
   const doctorEmail = process.env.NEXT_PUBLIC_DOCTOR_EMAIL;
   const doctorPhone = process.env.NEXT_PUBLIC_DOCTOR_PHONE;
+
+  useEffect(() => {
+    const handler = () => { void openLicense(); };
+    window.addEventListener("doctor:open-license", handler);
+    return () => window.removeEventListener("doctor:open-license", handler);
+  // openLicense is stable (no deps change) — intentional omission
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function openLicense() {
     setLicenseOpen(true);

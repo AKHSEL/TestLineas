@@ -46,6 +46,20 @@ export default function DoctorDashboard() {
   const [license, setLicense] = useState<TestLicense | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [licenseAlertDismissed, setLicenseAlertDismissed] = useState(false);
+
+  useEffect(() => {
+    setLicenseAlertDismissed(sessionStorage.getItem("license-alert-dismissed") === "1");
+  }, []);
+
+  function dismissLicenseAlert() {
+    sessionStorage.setItem("license-alert-dismissed", "1");
+    setLicenseAlertDismissed(true);
+  }
+
+  function openLicenseModal() {
+    window.dispatchEvent(new Event("doctor:open-license"));
+  }
 
   const loadData = useCallback(async () => {
     setLoading(true); setError(null);
@@ -69,8 +83,22 @@ export default function DoctorDashboard() {
   return <div className="min-h-screen bg-surface"><DoctorWorkspace><main className="mx-auto w-full min-w-0 max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="eyebrow">Área profesional</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Panel clínico</h1><p className="mt-2 text-sm text-on-surface-variant">Resumen de pacientes y evaluaciones.</p></div>{!loading && <div className="flex flex-wrap gap-5"><Stat label="Pacientes" value={patients.length} /><Stat label="Evaluaciones" value={evaluations.length} /></div>}</header>
     {error && <StatusAlert>{error} <button type="button" onClick={loadData} className="ml-1 font-bold underline">Reintentar</button></StatusAlert>}
-    {license && isLicenseReadOnly(license) && <StatusAlert tone="info">Licencia en modo solo lectura. Puedes consultar informes y exportar el historial; revisa los datos de contacto en “Licencia”.</StatusAlert>}
-    {license && !isLicenseReadOnly(license) && daysRemaining !== null && daysRemaining <= 7 && <StatusAlert tone="info">La licencia vence el {license.valid_until?.split("-").reverse().join("/")}. Puedes ver los datos de contacto en “Licencia”.</StatusAlert>}
+    {!licenseAlertDismissed && license && isLicenseReadOnly(license) && (
+      <div role="status" className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-primary-container/70 px-4 py-3 text-sm leading-relaxed text-on-primary-container">
+        <span>Licencia en modo solo lectura. Puedes consultar informes y exportar el historial; revisa los datos de contacto en <button type="button" onClick={openLicenseModal} className="font-semibold underline underline-offset-2 hover:opacity-75">&ldquo;Licencia&rdquo;</button>.</span>
+        <button type="button" onClick={dismissLicenseAlert} aria-label="Cerrar aviso" className="shrink-0 opacity-60 hover:opacity-100">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
+        </button>
+      </div>
+    )}
+    {!licenseAlertDismissed && license && !isLicenseReadOnly(license) && daysRemaining !== null && daysRemaining <= 7 && (
+      <div role="status" className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-primary-container/70 px-4 py-3 text-sm leading-relaxed text-on-primary-container">
+        <span>La licencia vence el {license.valid_until?.split("-").reverse().join("/")}. Puedes ver los datos de contacto en <button type="button" onClick={openLicenseModal} className="font-semibold underline underline-offset-2 hover:opacity-75">&ldquo;Licencia&rdquo;</button>.</span>
+        <button type="button" onClick={dismissLicenseAlert} aria-label="Cerrar aviso" className="shrink-0 opacity-60 hover:opacity-100">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
+        </button>
+      </div>
+    )}
     {!loading && patients.length === 0 && !error && (
       <div className="clinical-card border-l-4 border-l-primary/40 p-6">
         <p className="eyebrow text-primary">Primeros pasos</p>
