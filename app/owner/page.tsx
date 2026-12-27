@@ -103,6 +103,11 @@ export default function OwnerPage() {
   const [deletingConfirm, setDeletingConfirm] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
 
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
+
   const refresh = useCallback(async () => {
     const response = await fetch("/api/owner/licenses", { cache: "no-store" });
     if (response.status === 401) { setSession(false); setError(null); return; }
@@ -134,6 +139,19 @@ export default function OwnerPage() {
     if (result.error) setError("Credenciales incorrectas. Verifica e intenta de nuevo.");
     else await refresh();
     setLoading(false);
+  }
+
+  async function sendOwnerReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setForgotLoading(true);
+    const client = createSupabaseBrowserClient();
+    if (client) {
+      await client.auth.resetPasswordForEmail(forgotEmail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+    }
+    setForgotSent(true);
+    setForgotLoading(false);
   }
 
   async function save(license: License) {
@@ -239,41 +257,93 @@ export default function OwnerPage() {
         <section className="flex items-center justify-center bg-surface px-5 py-10 sm:px-8">
           <div className="w-full max-w-md">
             <div className="mb-8 lg:hidden"><BrandMark /></div>
-            <form onSubmit={login} className="clinical-card space-y-6 p-6 sm:p-8" aria-describedby={error ? "owner-error" : undefined}>
-              <div>
-                <p className="eyebrow">Acceso restringido</p>
-                <h2 className="mt-2 text-3xl font-semibold">Administrador</h2>
-                <p className="mt-2 text-sm text-on-surface-variant">Ingresa con tus credenciales de administrador.</p>
+
+            {forgotMode ? (
+              <div className="clinical-card space-y-6 p-6 sm:p-8">
+                {forgotSent ? (
+                  <div className="space-y-4 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-success/20 bg-success-container text-xl font-extrabold text-success" aria-hidden="true">✓</div>
+                    <div>
+                      <p className="eyebrow !text-success">Correo enviado</p>
+                      <h2 className="mt-1 text-2xl font-semibold">Revisa tu bandeja</h2>
+                      <p className="mt-2 text-sm text-on-surface-variant">Si ese correo tiene una cuenta, recibirás el enlace en breve.</p>
+                    </div>
+                    <button type="button" className="button-quiet" onClick={() => { setForgotMode(false); setForgotSent(false); setForgotEmail(""); }}>
+                      Volver al inicio de sesión
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={sendOwnerReset} className="space-y-6">
+                    <div>
+                      <p className="eyebrow">Recuperar acceso</p>
+                      <h2 className="mt-2 text-2xl font-semibold">¿Olvidaste tu contraseña?</h2>
+                      <p className="mt-2 text-sm text-on-surface-variant">Ingresa tu correo y te enviaremos un enlace para restablecerla.</p>
+                    </div>
+                    <div>
+                      <label className="clinical-label" htmlFor="forgot-email">Correo electrónico</label>
+                      <input
+                        id="forgot-email"
+                        className="clinical-input"
+                        type="email"
+                        autoComplete="username"
+                        required
+                        value={forgotEmail}
+                        onChange={e => setForgotEmail(e.target.value)}
+                      />
+                    </div>
+                    <button className="button-primary w-full" disabled={forgotLoading}>
+                      {forgotLoading ? "Enviando…" : "Enviar enlace"}
+                    </button>
+                    <button type="button" className="button-quiet w-full" onClick={() => { setForgotMode(false); setForgotEmail(""); }}>
+                      Cancelar
+                    </button>
+                  </form>
+                )}
               </div>
-              {error && <StatusAlert id="owner-error">{error}</StatusAlert>}
-              <div>
-                <label className="clinical-label" htmlFor="owner-email">Correo electrónico</label>
-                <input
-                  id="owner-email"
-                  className="clinical-input"
-                  type="email"
-                  autoComplete="username"
-                  required
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="clinical-label" htmlFor="owner-password">Contraseña</label>
-                <input
-                  id="owner-password"
-                  className="clinical-input"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                />
-              </div>
-              <button className="button-primary w-full" disabled={loading}>
-                {loading ? "Verificando…" : "Ingresar al panel"}
-              </button>
-            </form>
+            ) : (
+              <form onSubmit={login} className="clinical-card space-y-6 p-6 sm:p-8" aria-describedby={error ? "owner-error" : undefined}>
+                <div>
+                  <p className="eyebrow">Acceso restringido</p>
+                  <h2 className="mt-2 text-3xl font-semibold">Administrador</h2>
+                  <p className="mt-2 text-sm text-on-surface-variant">Ingresa con tus credenciales de administrador.</p>
+                </div>
+                {error && <StatusAlert id="owner-error">{error}</StatusAlert>}
+                <div>
+                  <label className="clinical-label" htmlFor="owner-email">Correo electrónico</label>
+                  <input
+                    id="owner-email"
+                    className="clinical-input"
+                    type="email"
+                    autoComplete="username"
+                    required
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="clinical-label" htmlFor="owner-password">Contraseña</label>
+                  <input
+                    id="owner-password"
+                    className="clinical-input"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="mt-1.5 text-xs text-on-surface-variant underline hover:text-on-surface"
+                    onClick={() => { setForgotMode(true); setForgotEmail(email); setError(null); }}
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </button>
+                </div>
+                <button className="button-primary w-full" disabled={loading}>
+                  {loading ? "Verificando…" : "Ingresar al panel"}
+                </button>
+              </form>
+            )}
           </div>
         </section>
       </main>

@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { BrandMark } from "@/app/components/clinical-ui";
 
@@ -14,16 +12,9 @@ export default function CompletedPage() {
         </div>
         <div className="space-y-5 px-6 py-8 sm:px-10">
           <p className="text-sm leading-6 text-on-surface-variant">Tus respuestas fueron enviadas correctamente al profesional responsable. Los resultados serán revisados por tu evaluador.</p>
-          <p className="text-sm text-on-surface-variant">Puedes cerrar esta ventana o volver a tu portal si tienes más evaluaciones pendientes.</p>
-          <div className="flex flex-col items-center gap-3 pt-1 sm:flex-row sm:justify-center">
+          <p className="text-sm text-on-surface-variant">Puedes volver a tu portal si tienes más evaluaciones pendientes, o cerrar esta pestaña.</p>
+          <div className="flex justify-center pt-1">
             <Link href="/patient/dashboard" className="button-secondary">Ir a mi portal</Link>
-            <button
-              type="button"
-              onClick={() => window.close()}
-              className="button-quiet text-sm"
-            >
-              Cerrar ventana
-            </button>
           </div>
           <div className="flex justify-center pt-2"><BrandMark compact /></div>
         </div>

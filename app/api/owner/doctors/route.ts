@@ -85,6 +85,8 @@ export async function DELETE(request: Request) {
   const admin = createSupabaseAdminClient();
   if (!admin) return Response.json({ error: "Servicio no configurado." }, { status: 503 });
 
+  await admin.auth.admin.signOut(body.userId, "global").catch(() => null);
+
   const { error } = await admin.auth.admin.deleteUser(body.userId);
   if (error) return Response.json({ error: "No se pudo eliminar la cuenta." }, { status: 500 });
 

@@ -43,7 +43,7 @@ function DoctorLoginContent() {
     const supabase = createSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.resetPasswordForEmail(forgotEmail, {
-        redirectTo: `${window.location.origin}/doctor/reset-password`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
     }
     setForgotSent(true);
