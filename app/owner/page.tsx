@@ -4,13 +4,6 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { BrandMark, ClinicalHeader, StatusAlert } from "@/app/components/clinical-ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-type Stats = {
-  totalEvaluations: number;
-  evaluationsThisMonth: number;
-  evaluationsLastMonth: number;
-  totalPatients: number;
-};
-
 type License = {
   user_id: string;
   email: string;
@@ -73,12 +66,11 @@ function StatusBadge({ status }: { status: LicenseStatus }) {
   );
 }
 
-function StatCard({ label, value, accent, sub }: { label: string; value: number; accent?: string; sub?: string }) {
+function StatCard({ label, value, accent }: { label: string; value: number; accent?: string }) {
   return (
     <div className="clinical-card flex flex-col gap-1 px-5 py-4">
       <span className={`text-2xl font-bold tabular-nums ${accent ?? "text-on-surface"}`}>{value}</span>
       <span className="text-xs text-on-surface-variant">{label}</span>
-      {sub && <span className="text-[11px] text-on-surface-variant/70">{sub}</span>}
     </div>
   );
 }
@@ -96,7 +88,6 @@ export default function OwnerPage() {
   const [session, setSession] = useState(false);
   const [loading, setLoading] = useState(true);
   const [licenses, setLicenses] = useState<License[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [clearingExpiry, setClearingExpiry] = useState<string | null>(null);
@@ -118,16 +109,12 @@ export default function OwnerPage() {
   const [forgotLoading, setForgotLoading] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [licensesRes, statsRes] = await Promise.all([
-      fetch("/api/owner/licenses", { cache: "no-store" }),
-      fetch("/api/owner/stats", { cache: "no-store" }),
-    ]);
-    if (licensesRes.status === 401) { setSession(false); setError(null); return; }
-    if (licensesRes.status === 403) { setError("Esta cuenta no tiene acceso a la administración de licencias."); return; }
-    const data = await licensesRes.json().catch(() => null);
-    if (!licensesRes.ok || !Array.isArray(data)) { setError("No se pudieron cargar las licencias."); return; }
+    const response = await fetch("/api/owner/licenses", { cache: "no-store" });
+    if (response.status === 401) { setSession(false); setError(null); return; }
+    if (response.status === 403) { setError("Esta cuenta no tiene acceso a la administración de licencias."); return; }
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !Array.isArray(data)) { setError("No se pudieron cargar las licencias."); return; }
     setSession(true); setLicenses(data); setError(null);
-    if (statsRes.ok) setStats(await statsRes.json().catch(() => null) as Stats | null);
   }, []);
 
   useEffect(() => {
@@ -500,35 +487,11 @@ export default function OwnerPage() {
               </div>
             )}
 
-            {stats && (
-              <div className="mb-4">
-                <p className="mb-2 px-0.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Actividad de la plataforma</p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <StatCard label="Evaluaciones totales" value={stats.totalEvaluations} />
-                  <StatCard
-                    label="Este mes"
-                    value={stats.evaluationsThisMonth}
-                    accent={stats.evaluationsThisMonth > stats.evaluationsLastMonth ? "text-success" : undefined}
-                    sub={(() => {
-                      const diff = stats.evaluationsThisMonth - stats.evaluationsLastMonth;
-                      if (diff === 0) return "igual que el anterior";
-                      return `${diff > 0 ? "+" : ""}${diff} vs mes anterior`;
-                    })()}
-                  />
-                  <StatCard label="Mes anterior" value={stats.evaluationsLastMonth} />
-                  <StatCard label="Pacientes registrados" value={stats.totalPatients} />
-                </div>
-              </div>
-            )}
-
             {licenses.length > 0 && (
-              <div className="mb-8">
-                <p className="mb-2 px-0.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Estado de licencias</p>
-                <div className="grid grid-cols-3 gap-3">
-                  <StatCard label="Activas" value={countActive} accent="text-success" />
-                  <StatCard label="Por vencer" value={countExpiring} accent={countExpiring > 0 ? "text-amber-600" : undefined} />
-                  <StatCard label="Con problemas" value={countIssues} accent={countIssues > 0 ? "text-error" : undefined} />
-                </div>
+              <div className="mb-8 grid grid-cols-3 gap-3">
+                <StatCard label="Activas" value={countActive} accent="text-success" />
+                <StatCard label="Por vencer" value={countExpiring} accent={countExpiring > 0 ? "text-amber-600" : undefined} />
+                <StatCard label="Con problemas" value={countIssues} accent={countIssues > 0 ? "text-error" : undefined} />
               </div>
             )}
 
