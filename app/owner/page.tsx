@@ -520,15 +520,7 @@ export default function OwnerPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={st} />
-                        {isDeleteConfirming ? (
-                          <span className="flex items-center gap-1.5">
-                            <span className="text-xs text-on-surface-variant">¿Eliminar cuenta?</span>
-                            <button type="button" disabled={isDeleting} onClick={() => void deleteDoctor(license.user_id)} className="text-xs font-semibold text-error underline">{isDeleting ? "Eliminando…" : "Confirmar"}</button>
-                            <button type="button" onClick={() => setDeletingConfirm(null)} className="text-xs text-on-surface-variant underline">Cancelar</button>
-                          </span>
-                        ) : (
-                          <button type="button" onClick={() => setDeletingConfirm(license.user_id)} className="text-xs text-on-surface-variant underline hover:text-error" title="Eliminar cuenta">Eliminar</button>
-                        )}
+                        <button type="button" onClick={() => setDeletingConfirm(license.user_id)} className="text-xs text-on-surface-variant underline hover:text-error" title="Eliminar cuenta">Eliminar</button>
                       </div>
                     </div>
 
@@ -628,6 +620,35 @@ export default function OwnerPage() {
                 </div>
               )}
             </section>
+
+            {deletingConfirm && (() => {
+              const target = licenses.find(l => l.user_id === deletingConfirm);
+              const isDeleting = deleting === deletingConfirm;
+              return (
+                <div
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/45 p-4"
+                  role="presentation"
+                  onMouseDown={(e) => { if (e.target === e.currentTarget) setDeletingConfirm(null); }}
+                  onKeyDown={(e) => { if (e.key === "Escape") setDeletingConfirm(null); }}
+                >
+                  <section role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl sm:p-8">
+                    <h2 id="delete-dialog-title" className="text-lg font-bold">Eliminar cuenta</h2>
+                    <p className="mt-2 text-sm text-on-surface-variant">
+                      ¿Seguro que quieres eliminar la cuenta de <strong className="text-on-surface">{target?.email}</strong>?
+                    </p>
+                    <p className="mt-1 text-sm text-on-surface-variant">Esta acción no se puede deshacer. Se revocarán sus accesos y se eliminará su licencia.</p>
+                    <div className="mt-6 flex justify-end gap-3">
+                      <button type="button" autoFocus onClick={() => setDeletingConfirm(null)} disabled={isDeleting} className="button-quiet">
+                        Cancelar
+                      </button>
+                      <button type="button" onClick={() => void deleteDoctor(deletingConfirm)} disabled={isDeleting} className="rounded-lg bg-error px-4 py-2 text-sm font-semibold text-white hover:bg-error/90 disabled:opacity-50">
+                        {isDeleting ? "Eliminando…" : "Eliminar cuenta"}
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              );
+            })()}
           </>
         ) : null}
       </main>

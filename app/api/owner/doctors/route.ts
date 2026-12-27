@@ -87,6 +87,9 @@ export async function DELETE(request: Request) {
 
   await admin.auth.admin.signOut(body.userId, "global").catch(() => null);
 
+  // Delete license first to avoid FK constraint on auth.users
+  await admin.from("test_licenses").delete().eq("user_id", body.userId);
+
   const { error } = await admin.auth.admin.deleteUser(body.userId);
   if (error) return Response.json({ error: "No se pudo eliminar la cuenta." }, { status: 500 });
 
