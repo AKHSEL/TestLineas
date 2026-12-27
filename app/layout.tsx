@@ -12,9 +12,9 @@ export const metadata: Metadata = {
   description: "Plataforma para la aplicación profesional del Test de las Líneas",
   applicationName: "Test de las Líneas",
   icons: {
-    icon: [{ url: "/brand/logo-mono.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: "/brand/logo-mono.svg",
+    shortcut: "/brand/favicon.svg",
   },
   openGraph: {
     title: "Test de las Líneas",
