@@ -89,13 +89,13 @@ export function DoctorTabs() {
         })}
       </nav>
       <div className="mt-auto border-t border-outline-variant/25 pt-3">
-        <button type="button" onClick={() => void handleLogout()} aria-label="Cerrar sesión" title="Cerrar sesión" className="flex h-11 w-full items-center justify-center gap-3 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:justify-start lg:px-3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 17l5-5-5-5M21 12H9" /></svg>
-          <span className="hidden lg:inline">Cerrar sesión</span>
-        </button>
         <button type="button" onClick={() => void openLicense()} aria-label="Ver información de licencia" title="Licencia" className="flex h-11 w-full items-center justify-center gap-3 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:justify-start lg:px-3">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h4" /></svg>
           <span className="hidden lg:inline">Licencia</span>
+        </button>
+        <button type="button" onClick={() => void handleLogout()} aria-label="Cerrar sesión" title="Cerrar sesión" className="flex h-11 w-full items-center justify-center gap-3 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:justify-start lg:px-3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 17l5-5-5-5M21 12H9" /></svg>
+          <span className="hidden lg:inline">Cerrar sesión</span>
         </button>
       </div>
     </aside>
