@@ -87,7 +87,7 @@ export default function DoctorDashboard() {
       <div role="status" className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-primary-container/70 px-4 py-3 text-sm leading-relaxed text-on-primary-container">
         <span>Licencia en modo solo lectura. Puedes consultar informes y exportar el historial; revisa los datos de contacto en <button type="button" onClick={openLicenseModal} className="font-semibold underline underline-offset-2 hover:opacity-75">&ldquo;Licencia&rdquo;</button>.</span>
         <button type="button" onClick={dismissLicenseAlert} aria-label="Cerrar aviso" className="shrink-0 opacity-60 hover:opacity-100">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
         </button>
       </div>
     )}
@@ -95,7 +95,7 @@ export default function DoctorDashboard() {
       <div role="status" className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-primary-container/70 px-4 py-3 text-sm leading-relaxed text-on-primary-container">
         <span>La licencia vence el {license.valid_until?.split("-").reverse().join("/")}. Puedes ver los datos de contacto en <button type="button" onClick={openLicenseModal} className="font-semibold underline underline-offset-2 hover:opacity-75">&ldquo;Licencia&rdquo;</button>.</span>
         <button type="button" onClick={dismissLicenseAlert} aria-label="Cerrar aviso" className="shrink-0 opacity-60 hover:opacity-100">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
         </button>
       </div>
     )}
