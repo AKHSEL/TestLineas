@@ -35,6 +35,7 @@ export default function TestPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const startTimeRef = useRef(Date.now());
   const firstResponseRef = useRef<Record<number, number>>({});
   const interactionStartRef = useRef<{ id: number; at: number } | null>(null);
@@ -130,7 +131,12 @@ export default function TestPage() {
   }
 
   function reset() {
-    if (order.length > 0 && !window.confirm("¿Deseas borrar todo el orden y comenzar de nuevo?")) return;
+    if (order.length > 0) { setConfirmReset(true); return; }
+    doReset();
+  }
+
+  function doReset() {
+    setConfirmReset(false);
     setSlots(Array(9).fill(null));
     setDragging(null);
     setDragOverIndex(null);
@@ -293,6 +299,38 @@ export default function TestPage() {
         </div>
       </main>
       <PageFooter />
+
+      {confirmReset && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-on-surface/45 p-0 sm:items-center sm:p-6"
+          role="presentation"
+          onClick={(event) => { if (event.target === event.currentTarget) setConfirmReset(false); }}
+          onKeyDown={(event) => { if (event.key === "Escape") setConfirmReset(false); }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="reset-title" className="max-h-[95dvh] w-full max-w-md overflow-y-auto rounded-t-xl bg-white p-6 shadow-2xl sm:rounded-xl sm:p-8">
+            <p className="eyebrow">Reiniciar evaluación</p>
+            <h2 id="reset-title" className="mt-2 text-2xl font-extrabold">¿Deseas borrar todo el orden?</h2>
+            <p className="mt-3 text-sm leading-6 text-on-surface-variant">Se eliminarán todas las posiciones que asignaste. Esta acción no se puede deshacer.</p>
+            <div className="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                autoFocus
+                onClick={doReset}
+                className="button-primary w-full bg-error hover:bg-error/90"
+              >
+                Sí, borrar
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="button-quiet w-full"
+              >
+                Cancelar
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {confirmOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-on-surface/45 p-0 sm:items-center sm:p-6" role="presentation" onKeyDown={(event) => { if (event.key === "Escape" && !submitting) setConfirmOpen(false); }}>

@@ -24,8 +24,8 @@ function PatientLoginContent() {
       setLoading(false);
       return;
     }
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-    if (authError) {
+    const { data: { user: authUser }, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+    if (authError || !authUser) {
       setError("El correo o la contraseña no son correctos.");
       setLoading(false);
       return;
@@ -34,7 +34,7 @@ function PatientLoginContent() {
     const { data: patient } = await supabase
       .from("patients")
       .select("id")
-      .eq("patient_user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
+      .eq("patient_user_id", authUser.id)
       .maybeSingle();
     if (!patient) {
       await supabase.auth.signOut();
