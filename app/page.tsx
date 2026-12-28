@@ -322,6 +322,14 @@ function HomeContent() {
               </label>
 
               {consentError && <StatusAlert>{consentError}</StatusAlert>}
+              {linkedPatient && hasPriorDemographics && (
+                <StatusAlert tone="info">
+                  Se usarán los datos de tu última evaluación. Si algo cambió (como tu edad), puedes actualizarlos.{" "}
+                  <button type="button" onClick={() => setHasPriorDemographics(false)} className="font-semibold underline underline-offset-2 hover:opacity-75">
+                    Actualizar datos
+                  </button>
+                </StatusAlert>
+              )}
               <button type="button" onClick={continueToDetails} disabled={!consentAccepted || !consentRecorded || consentSaving} className="button-primary w-full sm:ml-auto sm:w-auto sm:min-w-40">{consentSaving ? "Registrando…" : "Continuar"}</button>
             </div>
           </section>
