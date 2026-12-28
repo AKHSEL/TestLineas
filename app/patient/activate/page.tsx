@@ -9,13 +9,12 @@ function ActivateContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
-  const emailHint = searchParams.get("email") ?? "";
 
   const [patientName, setPatientName] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [tokenLoading, setTokenLoading] = useState(true);
 
-  const [email, setEmail] = useState(emailHint);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -26,9 +25,10 @@ function ActivateContent() {
     if (!token) { setTokenError("No se encontró el token de activación."); setTokenLoading(false); return; }
     fetch(`/api/patient/activate?token=${token}`)
       .then((r) => r.json())
-      .then((data: { nombre?: string; apellido?: string; error?: string }) => {
+      .then((data: { nombre?: string; apellido?: string; email?: string | null; error?: string }) => {
         if (data.error) { setTokenError(data.error); return; }
         setPatientName(`${data.nombre} ${data.apellido}`);
+        if (data.email) setEmail(data.email);
       })
       .catch(() => setTokenError("No se pudo verificar el enlace."))
       .finally(() => setTokenLoading(false));

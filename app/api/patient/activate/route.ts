@@ -18,7 +18,15 @@ export async function GET(request: Request) {
     return Response.json({ error: "Este enlace ya fue usado. Inicia sesión directamente." }, { status: 409 });
   }
 
-  return Response.json({ nombre: row.nombre, apellido: row.apellido });
+  // Retrieve the patient's email from the patients table so the frontend
+  // can pre-fill the field without exposing the email in the URL.
+  const { data: patientRow } = await admin
+    .from("patients")
+    .select("email")
+    .eq("id", row.patient_id)
+    .maybeSingle();
+
+  return Response.json({ nombre: row.nombre, apellido: row.apellido, email: patientRow?.email ?? null });
 }
 
 export async function POST(request: Request) {

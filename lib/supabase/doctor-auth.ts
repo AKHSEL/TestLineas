@@ -68,6 +68,28 @@ export async function requireDoctor() {
     };
   }
 
+  // Verify the user has a row in test_licenses (doctor role check)
+  const { data: license, error: licenseError } = await supabase
+    .from("test_licenses")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (licenseError) {
+    logSupabaseFailure("doctor-auth:role-check", licenseError);
+    return {
+      ok: false as const,
+      response: doctorApiError("No se pudo validar el rol del usuario.", "AUTH_UNAVAILABLE", 503),
+    };
+  }
+
+  if (!license) {
+    return {
+      ok: false as const,
+      response: doctorApiError("Acceso no autorizado", "UNAUTHORIZED", 403),
+    };
+  }
+
   return { ok: true as const, supabase, user };
 }
 
