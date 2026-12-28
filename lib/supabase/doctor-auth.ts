@@ -68,10 +68,10 @@ export async function requireDoctor() {
     };
   }
 
-  // Verify the user has a row in test_licenses (doctor role check)
+  // Verify role and fetch license in one query
   const { data: license, error: licenseError } = await supabase
     .from("test_licenses")
-    .select("user_id")
+    .select("user_id, status, valid_until")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -90,19 +90,13 @@ export async function requireDoctor() {
     };
   }
 
-  return { ok: true as const, supabase, user };
+  return { ok: true as const, supabase, user, license };
 }
 
 export async function requireActiveDoctor() {
   const auth = await requireDoctor();
   if (!auth.ok) return auth;
-  const { data, error } = await auth.supabase.from("test_licenses")
-    .select("status, valid_until").eq("user_id", auth.user.id).maybeSingle();
-  if (error) return {
-    ok: false as const,
-    response: doctorApiError("No se pudo validar la licencia.", "AUTH_UNAVAILABLE", 503),
-  };
-  if (isLicenseReadOnly(data as TestLicense | null)) return {
+  if (isLicenseReadOnly(auth.license as TestLicense | null)) return {
     ok: false as const,
     response: doctorApiError("La licencia está en modo solo lectura. Puedes ver y exportar los informes existentes.", "LICENSE_READ_ONLY", 403),
   };

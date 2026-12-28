@@ -1,3 +1,4 @@
+import { rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(request: Request) {
@@ -36,6 +37,10 @@ export async function POST(request: Request) {
   }
   if (body.password.length < 8) {
     return Response.json({ error: "La contraseña debe tener al menos 8 caracteres." }, { status: 400 });
+  }
+
+  if (!await rateLimit(`activate:${body.token}`, 5, 300_000)) {
+    return Response.json({ error: "Demasiados intentos. Espera unos minutos." }, { status: 429 });
   }
 
   const admin = createSupabaseAdminClient();

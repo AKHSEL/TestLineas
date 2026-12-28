@@ -1,3 +1,4 @@
+import { rateLimit } from "@/lib/rate-limit";
 import { parsePatientInput } from "@/lib/patients";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 
@@ -13,6 +14,10 @@ export async function POST(request: Request) {
   } | null;
   if (typeof body?.token !== "string" || !UUID_PATTERN.test(body.token)) {
     return Response.json({ error: "El enlace no es válido." }, { status: 400 });
+  }
+
+  if (!await rateLimit(`register:${body.token}`, 5, 60_000)) {
+    return Response.json({ error: "Demasiadas solicitudes. Espera un momento." }, { status: 429 });
   }
   const patient = parsePatientInput(body);
   if (!patient.ok || !patient.documentType || !patient.documentNumber) {
