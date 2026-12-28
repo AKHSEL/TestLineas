@@ -237,8 +237,7 @@ export default function PatientDetailPage() {
       const response = await fetch(`/api/doctor/patients/${id}/portal`, { method: "POST" });
       const data = await response.json().catch(() => null) as { token?: string; expires_at?: string; error?: string } | null;
       if (!response.ok || !data?.token || !data.expires_at) throw new Error(data?.error ?? "No se pudo generar el enlace.");
-      const emailParam = portalEmail.trim() ? `&email=${encodeURIComponent(portalEmail.trim())}` : "";
-      setPortalLink({ url: `${window.location.origin}/patient/activate?token=${data.token}${emailParam}`, expiresAt: data.expires_at });
+      setPortalLink({ url: `${window.location.origin}/patient/activate?token=${data.token}`, expiresAt: data.expires_at });
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo generar el enlace de activación.");
     } finally {
