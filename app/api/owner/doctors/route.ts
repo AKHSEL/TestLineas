@@ -9,7 +9,7 @@ function getIp(request: Request): string {
 }
 
 export async function POST(request: Request) {
-  if (!rateLimit(`create-doctor:${getIp(request)}`, 10, 60_000)) {
+  if (!await rateLimit(`create-doctor:${getIp(request)}`, 10, 60_000)) {
     return Response.json({ error: "Demasiadas solicitudes. Espera un momento." }, { status: 429 });
   }
 
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!rateLimit(`delete-doctor:${getIp(request)}`, 10, 60_000)) {
+  if (!await rateLimit(`delete-doctor:${getIp(request)}`, 10, 60_000)) {
     return Response.json({ error: "Demasiadas solicitudes. Espera un momento." }, { status: 429 });
   }
 
